@@ -199,3 +199,56 @@ class CanteenApp(QWidget):
         self.new_btn.setCursor(Qt.CursorShape.PointingHandCursor)
         self.new_btn.clicked.connect(self.new_order)
         layout.addWidget(self.new_btn, 10, 0, 1, 2)
+
+        
+    # ---------- Helpers ----------
+    def set_status(self, message, kind="info"):
+        colors = {
+            "info":    ("#ede9fe", "#5b21b6"),
+            "success": ("#d1fae5", "#065f46"),
+            "warning": ("#fef3c7", "#92400e"),
+            "error":   ("#fee2e2", "#991b1b"),
+        }
+        bg, fg = colors[kind]
+        self.status.setStyleSheet(f"background-color: {bg}; color: {fg};")
+        self.status.setText(message)
+
+    def show_error(self, message):
+        self.set_status(message, "error")
+        QMessageBox.warning(self, "Error", message)
+
+    def calculate_subtotal(self):
+        """Loop through the order, return the subtotal."""
+        subtotal = 0
+        for item in self.order:
+            subtotal += item["price"] * item["qty"]
+        return subtotal
+
+    def get_discount_rate(self, subtotal):
+        if subtotal < 2000:
+            return 0.0
+        elif subtotal < 5000:
+            return 0.05
+        else:
+            return 0.10
+
+    def item_lines(self):
+        """Build the receipt lines for each item using a for loop."""
+        lines = []
+        for item in self.order:
+            cost = item["price"] * item["qty"]
+            lines.append(
+                f"{item['name']}\n"
+                f"   {item['qty']} x {naira(item['price'])} = {naira(cost)}"
+            )
+        return lines
+
+    def refresh_summary(self):
+        lines = ["=== CANTEEN RECEIPT ===", ""]
+        if self.order:
+            lines.extend(self.item_lines())
+        else:
+            lines.append("(no items yet)")
+        lines.append("")
+        lines.append(f"Subtotal: {naira(self.calculate_subtotal())}")
+        self.summary.setPlainText("\n".join(lines))
