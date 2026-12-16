@@ -6,3 +6,15 @@ from PyQt6.QtWidgets import (
     QApplication, QComboBox, QFrame, QGridLayout, QLabel, QLineEdit,
     QMessageBox, QPushButton, QTextEdit, QVBoxLayout, QWidget,
 )
+
+
+# Dictionary of products and their prices (naira)
+PRODUCTS = {
+    "Meat Pie": 500,
+    "Sausage Roll": 400,
+    "Bottled Water": 200,
+    "Soft Drink": 350,
+    "Jollof Rice": 1200,
+    "Chicken & Chips": 2500,
+    "Fruit Juice": 600,
+}
